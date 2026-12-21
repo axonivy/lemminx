@@ -17,9 +17,9 @@ pipeline {
     stage('build') {
       steps {
         script {
-          def phase = isReleaseOrMasterBranch() ? 'deploy' : 'verify'
+          def phase = isReleasingBranch() ? 'deploy' : 'verify'
           maven cmd: "clean ${phase} -P ci"
-          if (isReleaseOrMasterBranch()) {
+          if (isReleasingBranch()) {
             maven cmd: "org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom -DincludeLicenseText=true -DoutputFormat=json"
             uploadBOM(projectName: 'lemminx', projectVersion: 'master', bomFile: 'target/bom.json')
           }
@@ -35,8 +35,4 @@ pipeline {
       }
     }
   }
-}
-
-def isReleaseOrMasterBranch() {
-  return env.BRANCH_NAME == 'master' || env.BRANCH_NAME.startsWith('release/') 
 }
